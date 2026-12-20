@@ -1,0 +1,21 @@
+# Secrets: never commit these (only the public Supabase *publishable* key may appear in code)
+.env
+.env.*
+*.pem
+*.key
+service_role*
+*secret*
+
+# Backups and exports (may contain customer data / leads)
+*.bak
+*.backup
+*.sql
+*.csv
+backup/
+backups/
+
+# Source maps, logs, editor/OS junk
+*.map
+*.log
+.DS_Store
+node_modules/
