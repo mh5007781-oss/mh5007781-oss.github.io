@@ -2,6 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.basemaps.cartocdn.com https://cdnjs.cloudflare.com; connect-src https://ppauggpkcvemhdweahgx.supabase.co https://nwqkefchmysxoztxdqze.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin">
+<script>if(window.top!==window.self){document.documentElement.style.display="none";try{window.top.location=window.self.location}catch(e){}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>محمد هاني | مستشار عقاري</title>
@@ -384,12 +387,12 @@ dialog#privacy{border:1px solid var(--line);border-radius:22px;background:var(--
 
               <div class="field">
                 <label for="name" data-i18n="name">الاسم</label>
-                <input id="name" type="text" autocomplete="name" data-ph="namePh" placeholder="اسمك بالكامل">
+                <input id="name" type="text" maxlength="100" autocomplete="name" data-ph="namePh" placeholder="اسمك بالكامل">
                 <div class="err" id="nameErr" role="alert"></div>
               </div>
               <div class="field">
                 <label for="phone" data-i18n="phone">رقم الموبايل</label>
-                <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX">
+                <input id="phone" type="tel" maxlength="25" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX">
                 <div class="err" id="phoneErr" role="alert"></div>
               </div>
               <div class="field">
@@ -403,7 +406,7 @@ dialog#privacy{border:1px solid var(--line);border-radius:22px;background:var(--
               <div class="field"><span class="lab"><span data-i18n="devQ">مطورين مهتم بيهم</span> <span class="opt" data-i18n="optional">(اختياري)</span></span><div class="chips"><label class="chip"><input type="checkbox" name="dev" value="Qatari Diar"><span data-i18n="dv0">الديار القطرية</span></label><label class="chip"><input type="checkbox" name="dev" value="SODIC"><span data-i18n="dv1">سوديك</span></label><label class="chip"><input type="checkbox" name="dev" value="La Vista"><span data-i18n="dv2">لافيستا</span></label><label class="chip"><input type="checkbox" name="dev" value="Modon"><span data-i18n="dv3">مدن الإماراتية</span></label><label class="chip"><input type="checkbox" name="dev" value="Mountain View"><span data-i18n="dv4">ماونتن فيو</span></label><label class="chip"><input type="checkbox" name="dev" value="Hyde Park"><span data-i18n="dv5">هايد بارك</span></label><label class="chip"><input type="checkbox" name="dev" value="City Edge"><span data-i18n="dv6">سيتي إيدج</span></label></div></div>
               <div class="field">
                 <label for="notes"><span data-i18n="notes">ميزانيتك أو أي تفاصيل</span> <span class="opt" data-i18n="optional">(اختياري)</span></label>
-                <textarea id="notes" data-ph="notesPh" placeholder="مثال: شقة ٣ غرف، ميزانية حوالي ٦ مليون"></textarea>
+                <textarea id="notes" maxlength="1000" data-ph="notesPh" placeholder="مثال: شقة ٣ غرف، ميزانية حوالي ٦ مليون"></textarea>
               </div>
               <div class="hp" aria-hidden="true"><label>Website<input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>
               <label class="consent"><input type="checkbox" id="consent"><span><span data-i18n="consent">موافق إن بياناتي تتستخدم للتواصل معايا بخصوص العقارات، وقرأت</span> <a href="#" data-priv data-i18n="privL">سياسة الخصوصية</a></span></label>
@@ -638,9 +641,9 @@ $("#leadForm").addEventListener("submit", async e => {
   ["#nameErr","#phoneErr","#formErr","#consentErr"].forEach(s => $(s).textContent = "");
   if ($("#website").value) return;
 
-  const area = selectedArea(), name = $("#name").value.trim(), phone = normPhone($("#phone").value);
+  const area = selectedArea(), name = $("#name").value.trim().slice(0, 100), phone = normPhone($("#phone").value.slice(0, 25));
   const goal = (document.querySelector('input[name=goal]:checked') || {}).value || "";
-  const free = $("#notes").value.trim();
+  const free = $("#notes").value.trim().slice(0, 1000);
   let bad = false;
   if (!area){ go(1); $("#areaErr").textContent = t.eArea; return; }
   if (name.length < 2){ $("#nameErr").textContent = t.eName; bad = true; }
