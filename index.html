@@ -445,9 +445,12 @@ dialog#privacy{border:1px solid var(--line);border-radius:22px;background:var(--
 <script>
 /* ===== الإعدادات: عدّلها على الـ CRM بتاعك ===== */
 const CONFIG = {
-  SUPABASE_URL: "https://nwqkefchmysxoztxdqze.supabase.co",
-  SUPABASE_ANON_KEY: "sb_publishable_oXFxHciebUFtj0XAPrISBA_p55MB88d",
-  TABLE: "leads",
+  /* الـ CRM (Call to Close): الطلب بيدخل عن طريق دالة submit_web_lead في Supabase */
+  SUPABASE_URL: "https://ppauggpkcvemhdweahgx.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_bbWzpkmIACep1m86Nrqi7A_xgFuvGRv",
+  RPC: "submit_web_lead",
+  /* نسخة احتياطية: لو الإرسال للـ CRM فشل، الطلب بيتسجل هنا عشان ما يضيعش */
+  BACKUP: { URL: "https://nwqkefchmysxoztxdqze.supabase.co", KEY: "sb_publishable_oXFxHciebUFtj0XAPrISBA_p55MB88d", TABLE: "leads" },
   INSTAGRAM: "https://www.instagram.com/mohamedd_haniiii",   // رابط Instagram الكامل (فاضي = الزر يختفي)
   LINKEDIN: "",    // رابط LinkedIn الكامل (فاضي = الزر يختفي)
   WHATSAPP_NUMBER: "201555536255",   // رقمك بصيغة دولية بدون + (مثال: 201012345678)
@@ -654,16 +657,28 @@ $("#leadForm").addEventListener("submit", async e => {
   if (CONFIG.DEFAULT_STATUS) row[c.status] = CONFIG.DEFAULT_STATUS;
 
   const btn = $("#submitBtn"); btn.disabled = true; btn.textContent = t.sending;
+  const send = (base, key, path, payload) => fetch(base + "/rest/v1/" + path, {
+    method:"POST",
+    headers: Object.assign(
+      { "Content-Type":"application/json", "apikey":key, "Prefer":"return=minimal" },
+      key.startsWith("eyJ") ? { "Authorization":"Bearer " + key } : {}
+    ),
+    body: JSON.stringify(payload)
+  });
   try{
-    const res = await fetch(CONFIG.SUPABASE_URL + "/rest/v1/" + CONFIG.TABLE, {
-      method:"POST",
-      headers: Object.assign(
-        { "Content-Type":"application/json", "apikey":CONFIG.SUPABASE_ANON_KEY, "Prefer":"return=minimal" },
-        CONFIG.SUPABASE_ANON_KEY.startsWith("eyJ") ? { "Authorization":"Bearer " + CONFIG.SUPABASE_ANON_KEY } : {}
-      ),
-      body: JSON.stringify(row)
-    });
-    if (!res.ok) throw new Error(res.status);
+    let ok = false;
+    try{
+      const r1 = await send(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, "rpc/" + CONFIG.RPC, {
+        p_name:name, p_phone:phone, p_area:area, p_source:SOURCE,
+        p_goal:goal || null, p_budget:bud || null, p_developers:devs || null, p_notes:free || null
+      });
+      ok = r1.ok;
+    }catch(e1){ ok = false; }
+    if (!ok){
+      const B = CONFIG.BACKUP;
+      const r2 = await send(B.URL, B.KEY, B.TABLE, row);
+      if (!r2.ok) throw new Error(r2.status);
+    }
     $("#leadForm").hidden = true; $(".card-head .prog").hidden = true; $("#progLabel").hidden = true;
     $("#done").hidden = false; refreshWa();
     $("#request").scrollIntoView({ behavior:"smooth", block:"start" });
